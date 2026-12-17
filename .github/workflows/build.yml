@@ -1,0 +1,23 @@
+name: Build Cardputer Firmware
+on:
+push:
+workflow_dispatch:
+jobs:
+build:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout code
+uses: actions/checkout@v4
+- name: Compile Sketch
+uses: arduino/compile-sketches@v1
+with:
+fqbn: m5stack:esp32:m5stack_cardputer
+platforms: |
+- name: m5stack:esp32
+source-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/
+package_m5stack_index.json
+libraries: |
+- name: M5Cardputer
+sketch-paths: |
+- cyberbrick-sniffer.ino
+enable-bins-artifacts: true
