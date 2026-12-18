@@ -7,8 +7,12 @@ jobs:
       - uses: actions/checkout@v5
       - uses: arduino/setup-arduino-cli@v2
       - run: |
-          arduino-cli core update-index --additional-urls https://github.io
-          arduino-cli core install esp32:esp32 --additional-urls https://github.io
+          curl -s https://github.com \
+            | grep "browser_download_url.*package_esp32_index.json" \
+            | cut -d '"' -f 4 \
+            | xargs curl -sL -o /tmp/package_esp32_index.json
+          arduino-cli core update-index --additional-urls file:///tmp/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls file:///tmp/package_esp32_index.json
           arduino-cli lib install "M5Cardputer"
           mkdir -p sketch_build
           cp cyberbrick-sniffer.ino sketch_build/sketch_build.ino
