@@ -5,19 +5,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: arduino/setup-arduino-cli@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - run: |
-          curl -s https://github.com \
-            | grep "browser_download_url.*package_esp32_index.json" \
-            | cut -d '"' -f 4 \
-            | xargs curl -sL -o /tmp/package_esp32_index.json
-          arduino-cli core update-index --additional-urls file:///tmp/package_esp32_index.json
-          arduino-cli core install esp32:esp32 --additional-urls file:///tmp/package_esp32_index.json
-          arduino-cli lib install "M5Cardputer"
-          mkdir -p sketch_build
-          cp cyberbrick-sniffer.ino sketch_build/sketch_build.ino
-          arduino-cli compile --fqbn esp32:esp32:esp32s3 --export-binaries sketch_build/
+          pip install platformio
+          mkdir -p src
+          cp cyberbrick-sniffer.ino src/main.cpp
+          cat << 'EOF' > platformio.ini
+          [env:cardputer]
+          platform = espressif32
+          board = m5stack-stamps3
+          framework = arduino
+          lib_deps =
+            m5stack/M5Cardputer
+          build_flags =
+            -DARDUINO_USB_MODE=1
+            -DARDUINO_USB_CDC_ON_BOOT=1
+          EOF
+          pio run
       - uses: actions/upload-artifact@v4
         with:
           name: cardputer-sniffer-bin
-          path: sketch_build/build/esp32.esp32.esp32s3/sketch_build.ino.bin
+          path: .pio/build/cardputer/firmware.bin
