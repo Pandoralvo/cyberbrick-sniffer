@@ -11,7 +11,7 @@ jobs:
       - run: |
           pip install platformio
           mkdir -p src
-          cp cyberbrick-sniffer.ino src/main.cpp
+          cp CyberBrick-sniffer.ino src/main.cpp
           cat << 'EOF' > platformio.ini
           [env:cardputer]
           platform = espressif32
