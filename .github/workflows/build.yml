@@ -14,15 +14,25 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Compile Sketch
-        uses: arduino/compile-sketches@v1
+      - name: Setup Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install M5Stack ESP32 Core & Library
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://aliyuncs.com
+          arduino-cli core update-index
+          arduino-cli core install m5stack:esp32
+          arduino-cli lib install "M5Cardputer"
+
+      - name: Prepare Sketch Folder & Compile
+        run: |
+          mkdir -p sketch_build
+          cp cyberbrick-sniffer.ino sketch_build/sketch_build.ino
+          arduino-cli compile --fqbn m5stack:esp32:m5stack_cardputer --export-binaries sketch_build/
+
+      - name: Upload Firmware Artifact
+        uses: actions/upload-artifact@v4
         with:
-          fqbn: m5stack:esp32:m5stack_cardputer
-          platforms: |
-            - name: m5stack:esp32
-              source-url: https://aliyuncs.com
-          libraries: |
-            - name: M5Cardputer
-          sketch-paths: |
-            - cyberbrick-sniffer.ino
-          enable-bins-artifacts: true
+          name: cardputer-sniffer-bin
+          path: sketch_build/build/m5stack.esp32.m5stack_cardputer/sketch_build.ino.bin
