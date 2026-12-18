@@ -1,38 +1,19 @@
 name: Build Cardputer Firmware
-
-on:
-  push:
-  workflow_dispatch:
-
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
-
-      - name: Setup Arduino CLI
-        uses: arduino/setup-arduino-cli@v2
-
-      - name: Install M5Stack ESP32 Core & Library
-        run: |
-          arduino-cli config init
-          arduino-cli config add board_manager.additional_urls https://aliyuncs.com
+      - uses: actions/checkout@v5
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
           arduino-cli core update-index
-          arduino-cli core install m5stack:esp32
+          arduino-cli core install esp32:esp32
           arduino-cli lib install "M5Cardputer"
-
-      - name: Prepare Sketch Folder & Compile
-        run: |
           mkdir -p sketch_build
           cp cyberbrick-sniffer.ino sketch_build/sketch_build.ino
-          arduino-cli compile --fqbn m5stack:esp32:m5stack_cardputer --export-binaries sketch_build/
-
-      - name: Upload Firmware Artifact
-        uses: actions/upload-artifact@v4
+          arduino-cli compile --fqbn esp32:esp32:esp32s3 --export-binaries sketch_build/
+      - uses: actions/upload-artifact@v4
         with:
           name: cardputer-sniffer-bin
-          path: sketch_build/build/m5stack.esp32.m5stack_cardputer/sketch_build.ino.bin
+          path: sketch_build/build/esp32.esp32.esp32s3/sketch_build.ino.bin
