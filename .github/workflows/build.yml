@@ -7,8 +7,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: arduino/setup-arduino-cli@v2
       - run: |
-          arduino-cli core update-index
-          arduino-cli core install esp32:esp32
+          arduino-cli core update-index --additional-urls https://github.io
+          arduino-cli core install esp32:esp32 --additional-urls https://github.io
           arduino-cli lib install "M5Cardputer"
           mkdir -p sketch_build
           cp cyberbrick-sniffer.ino sketch_build/sketch_build.ino
